@@ -56,6 +56,16 @@
             </button>
         </div>
 
+        <!-- Last Updated & Manual Sync Notice -->
+        <div class="mb-4 px-4 py-3 bg-white border border-slate-200 rounded-xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 text-xs text-slate-500 shadow-2xs">
+            <div>
+                마지막 업데이트 날짜: <span id="last-updated" class="font-mono font-semibold text-slate-700">-</span>
+            </div>
+            <div class="text-slate-500">
+                갱신은 수동으로 이루어지므로, 반영이 조금 늦을 수 있습니다.
+            </div>
+        </div>
+
         <!-- Search & Info Bar -->
         <div class="flex flex-col sm:flex-row justify-between items-center gap-4 mb-4">
             <div class="text-sm text-slate-500 font-medium" id="total-count">
@@ -98,7 +108,7 @@
 
     <!-- Frontend Script -->
     <script>
-        let allData = { naver: [], kakao: [] };
+        let allData = { lastUpdated: '', naver: [], kakao: [] };
         let currentTab = 'naver';
         let currentPage = 1;
         let itemsPerPage = 15;
@@ -121,6 +131,16 @@
             return dateStr;
         }
 
+        function getFallbackLastUpdated(data) {
+            if (data.lastUpdated) return data.lastUpdated;
+            const allDates = [...(data.naver || []), ...(data.kakao || [])]
+                .map(item => (item.date || '').trim())
+                .filter(Boolean);
+            if (allDates.length === 0) return '-';
+            allDates.sort((a, b) => parseDate(b).localeCompare(parseDate(a)));
+            return allDates[0];
+        }
+
         async function loadData() {
             try {
                 // [정석 적용] cache: 'no-cache' 옵션과 타임스탬프 쿼리를 결합하여 캐시 무력화
@@ -131,6 +151,7 @@
                 if (!response.ok) throw new Error('Network response was not ok');
                 
                 allData = await response.json();
+                document.getElementById('last-updated').textContent = getFallbackLastUpdated(allData);
                 
                 // Sort by latest date (최신순)
                 ['naver', 'kakao'].forEach(key => {
@@ -142,6 +163,7 @@
                 render();
             } catch (error) {
                 console.error('Failed to load supporters data:', error);
+                document.getElementById('last-updated').textContent = '-';
                 document.getElementById('supporters-tbody').innerHTML = `<tr><td colspan="3" class="py-8 text-center text-rose-500">데이터를 불러오지 못했습니다. supporters.json 파일을 확인해주세요.</td></tr>`;
             }
         }
