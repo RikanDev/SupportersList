@@ -84,7 +84,6 @@
                         <tr class="bg-slate-100/70 border-b border-slate-200 text-slate-600 text-xs uppercase tracking-wider font-semibold">
                             <th class="py-3.5 px-6 w-32">일시</th>
                             <th class="py-3.5 px-6">후원자 / 응원 메시지</th>
-                            <th class="py-3.5 px-6 w-28 text-center">금액</th>
                         </tr>
                     </thead>
                     <tbody id="supporters-tbody" class="divide-y divide-slate-100 text-sm text-slate-700">
@@ -164,7 +163,7 @@
             } catch (error) {
                 console.error('Failed to load supporters data:', error);
                 document.getElementById('last-updated').textContent = '-';
-                document.getElementById('supporters-tbody').innerHTML = `<tr><td colspan="3" class="py-8 text-center text-rose-500">데이터를 불러오지 못했습니다. supporters.json 파일을 확인해주세요.</td></tr>`;
+                document.getElementById('supporters-tbody').innerHTML = `<tr><td colspan="2" class="py-8 text-center text-rose-500">데이터를 불러오지 못했습니다. supporters.json 파일을 확인해주세요.</td></tr>`;
             }
         }
 
@@ -222,8 +221,9 @@
                     tr.className = "hover:bg-slate-50/80 transition";
                     tr.innerHTML = `
                         <td class="py-3 px-6 text-slate-500 font-mono text-xs sm:text-sm">${item.date}</td>
-                        <td class="py-3 px-6 font-medium text-slate-800">${escapeHtml(item.name)}</td>
-                        <td class="py-3 px-6 text-center text-slate-400 text-xs">${item.amount || '-'}</td>
+                        <td class="py-3 px-6 font-medium text-slate-800">
+                            ${escapeHtml(item.name)}${Object.prototype.hasOwnProperty.call(item, 'amount') && item.amount != null ? `<span class="ml-1.5 text-slate-400 text-xs font-normal">/ ${escapeHtml(String(item.amount))}</span>` : ''}
+                        </td>
                     `;
                     tbody.appendChild(tr);
                 });
